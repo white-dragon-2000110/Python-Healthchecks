@@ -37,3 +37,11 @@ class UpdateNameTestCase(TestCase):
         self.client.login(username="charlie", password="password")
         r = self.client.post(url, data=payload)
         assert r.status_code == 403
+
+    def test_it_handles_bad_uuid(self):
+        url = "/checks/not-uuid/name/"
+        payload = {"name": "Alice Was Here"}
+
+        self.client.login(username="alice", password="password")
+        r = self.client.post(url, data=payload)
+        assert r.status_code == 400
