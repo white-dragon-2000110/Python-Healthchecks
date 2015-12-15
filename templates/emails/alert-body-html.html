@@ -66,6 +66,10 @@
             {% else %}
                 <span class="unnamed">unnamed</span>
             {% endif %}
+            {% if check.tags %}
+                <br />
+                <small>{{ check.tags }}</small>
+            {% endif %}
         </td>
         <td class="url-cell">
             <code>{{ check.url }}</code>
