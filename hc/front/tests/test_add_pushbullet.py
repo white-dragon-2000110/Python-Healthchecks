@@ -13,12 +13,8 @@ class AddPushbulletTestCase(BaseTestCase):
     def test_instructions_work(self):
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
-        self.assertContains(r, "Connect Pushbullet")
-
-    def test_it_shows_instructions(self):
-        self.client.login(username="alice@example.org", password="password")
-        r = self.client.get(self.url)
         self.assertContains(r, "www.pushbullet.com/authorize", status_code=200)
+        self.assertContains(r, "Connect Pushbullet")
 
     @override_settings(PUSHBULLET_CLIENT_ID=None)
     def test_it_requires_client_id(self):
