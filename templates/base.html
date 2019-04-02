@@ -88,18 +88,7 @@
 
         </div>
         <div id="navbar" class="navbar-collapse collapse">
-            <ul id="nav-main-sections" class="nav navbar-nav">
-                {% if request.user.is_authenticated and request.profile.current_project %}
-                    <li {% if page == 'checks' %} class="active" {% endif %}>
-                        <a href="{% url 'hc-checks' request.profile.current_project.code %}">Checks</a>
-                    </li>
-
-                    <li {% if page == 'channels' %} class="active" {% endif %}>
-                        <a href="{% url 'hc-channels' %}">Integrations</a>
-                    </li>
-                {% endif %}
-
-
+            <ul id="global-links" class="nav navbar-nav navbar-right">
                 {% if show_pricing %}
                 <li {% if page == 'pricing' %} class="active" {% endif %}>
                     <a href="{% url 'hc-pricing' %}">Pricing</a>
@@ -110,29 +99,18 @@
                     <a href="{% url 'hc-docs' %}">Docs</a>
                 </li>
 
-            </ul>
-
-            {% if request.user.is_authenticated %}
-            <ul class="nav navbar-nav navbar-right">
+                {% if request.user.is_authenticated %}
                 <li class="dropdown">
                     <a id="nav-email" href="#" class="dropdown-toggle" data-toggle="dropdown" role="button">
-
-                        {% if check %}
-                            {{ check.project }}
-                        {% elif request.profile.current_project %}
-                            {{ request.profile.current_project }}
-                        {% else %}
-                            {{ request.user.email }}
-                        {% endif %}
-
+                        Account
                         <span class="caret"></span>
                     </a>
                     <ul class="dropdown-menu">
+                        <li class="dropdown-header">Projects</li>
                         {% for project in request.profile.annotated_projects %}
-                        <li class="dropdown-header">{{ project }}</li>
                         <li>
                             <a href="{% url 'hc-checks' project.code %}">
-                                Checks
+                                {{ project }}
                                 {% if project.n_down %}
                                 <span class="badge badge-down pull-right">
                                     {{ project.n_down }}
@@ -140,24 +118,17 @@
                                 {% endif %}
                             </a>
                         </li>
-                        {% if project.owner_id == request.user.id %}
-                        <li>
-                            <a href="{% url 'hc-project-settings' project.code %}">Project Settings</a>
-                        </li>
-                        {% endif %}
-                        <li role="separator" class="divider"></li>
                         {% endfor %}
 
+                    <li role="separator" class="divider"></li>
                     <li><a href="{% url 'hc-profile' %}">Account Settings</a></li>
                     <li><a href="{% url 'hc-logout' %}">Log Out</a></li>
                     </ul>
                 </li>
-            </ul>
-            {% elif page != "login" %}
-            <ul class="nav navbar-nav navbar-right">
+                {% elif page != "login" %}
                 <li><a href="{% url 'hc-login' %}">Sign In</a></li>
+                {% endif %}
             </ul>
-            {% endif %}
 
             {% if show_search %}
             <form class="navbar-form navbar-right hidden-xs hidden-sm">
