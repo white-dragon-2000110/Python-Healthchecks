@@ -37,7 +37,7 @@ class AddPushbulletTestCase(BaseTestCase):
 
     def test_it_avoids_csrf(self):
         session = self.client.session
-        session["pushbullet"] = ("foo", str(self.project.code))
+        session["add_pushbullet"] = ("foo", str(self.project.code))
         session.save()
 
         url = self.url + "?code=12345678&state=bar&project=%s" % self.project.code
