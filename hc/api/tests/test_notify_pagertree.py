@@ -17,6 +17,7 @@ class NotifyPagertreeTestCase(BaseTestCase):
         super().setUp()
 
         self.check = Check(project=self.project)
+        self.check.name = "Foo"
         self.check.status = "down"
         self.check.last_ping = now() - td(minutes=61)
         self.check.save()
@@ -36,6 +37,8 @@ class NotifyPagertreeTestCase(BaseTestCase):
 
         payload = mock_post.call_args.kwargs["json"]
         self.assertEqual(payload["event_type"], "trigger")
+        self.assertIn("Foo is DOWN.", payload["description"])
+        self.assertIn("Last ping was an hour ago.", payload["description"])
 
     @override_settings(PAGERTREE_ENABLED=False)
     def test_it_requires_pagertree_enabled(self) -> None:
@@ -55,3 +58,14 @@ class NotifyPagertreeTestCase(BaseTestCase):
 
         payload = mock_post.call_args.kwargs["json"]
         self.assertEqual(payload["title"], "Foo & Bar is DOWN")
+
+    @patch("hc.api.transports.curl.request", autospec=True)
+    def test_it_handles_no_last_ping(self, mock_post: Mock) -> None:
+        self.check.last_ping = None
+        self.check.save()
+        mock_post.return_value.status_code = 200
+
+        self.channel.notify(self.check)
+
+        payload = mock_post.call_args.kwargs["json"]
+        self.assertNotIn("Last ping was", payload["description"])
